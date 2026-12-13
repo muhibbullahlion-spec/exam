@@ -311,7 +311,7 @@
     <div class="setup-label">𝗘𝘅𝗮𝗺 𝗱𝗮𝘁𝗲 & 𝘁𝗶𝗺𝗲</div>
     <div class="input-row">
       <input type="datetime-local" id="examDate">
-      <button class="btn" onclick="startTimer()">Add</button>
+      <button class="btn" onclick="startTimer(true)">Add</button>
     </div>
   </div>
 </div>
@@ -405,13 +405,24 @@
     }
   }
 
-  function startTimer() {
+  // showToast = true হলে (ম্যানুয়াল "Add" বাটনে ক্লিক) টোস্ট দেখাবে
+  // showToast = false হলে (পেজ লোডে অটো) টোস্ট দেখাবে না
+  function startTimer(showToast = false) {
     const val = $('examDate').value;
-    if (!val) return toast('তারিখ নির্বাচন করুন', true);
+    if (!val) {
+      if (showToast) toast('তারিখ নির্বাচন করুন', true);
+      return;
+    }
 
     const target = new Date(val);
-    if (isNaN(target)) return toast('সঠিক তারিখ দিন', true);
-    if (target <= new Date()) return toast('ভবিষ্যতের সময় দিন', true);
+    if (isNaN(target)) {
+      if (showToast) toast('সঠিক তারিখ দিন', true);
+      return;
+    }
+    if (target <= new Date()) {
+      if (showToast) toast('ভবিষ্যতের সময় দিন', true);
+      return;
+    }
 
     localStorage.setItem('examDate', val);
     totalDuration = target - new Date();
@@ -423,7 +434,8 @@
     if (timerInterval) clearInterval(timerInterval);
     updateTimer(target);
     timerInterval = setInterval(() => updateTimer(target), 1000);
-    toast('𝕋𝕚𝕞𝕖 𝕊𝕥𝕒𝕣𝕥𝕖𝕕 🕯️');
+
+    if (showToast) toast('𝕋𝕚𝕞𝕖 𝕊𝕥𝕒𝕣𝕥𝕖𝕕 🕯️');
   }
 
   window.addEventListener('load', () => {
@@ -434,9 +446,9 @@
 
     $('examDate').value = localStorage.getItem('examDate') || localISO;
     setRing(0);
-    startTimer();
+    startTimer(false); // পেজ লোডে টোস্ট ছাড়া
   });
 </script>
 
 </body>
-  </html>
+ </html>
