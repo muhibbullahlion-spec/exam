@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>𝐄𝐱𝐚𝐦 𝐂𝐨𝐮𝐧𝐭𝐝𝐨𝐰𝐧⏳</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: system-ui, -apple-system, 'Segoe UI', 'Noto Sans Bengali', sans-serif;
+  }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  body {
+    background: #0a0e1a;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(59, 90, 180, 0.35), transparent 55%),
+      radial-gradient(circle at 85% 85%, rgba(140, 70, 180, 0.3), transparent 55%),
+      #0a0e1a;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 480px;
+    max-height: 96vh;
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 24px;
+    padding: 28px 24px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .header { text-align: center; }
+
+  .title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .subtitle {
+    font-size: 0.78rem;
+    color: #8b97b3;
+  }
+
+  /* রিং */
+  .ring-wrap {
+    display: flex;
+    justify-content: center;
+  }
+
+  .ring {
+    position: relative;
+    width: 150px;
+    height: 150px;
+  }
+
+  .ring svg {
+    transform: rotate(-90deg);
+    width: 100%;
+    height: 100%;
+  }
+
+  .ring .track {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.08);
+    stroke-width: 7;
+  }
+
+  .ring .progress {
+    fill: none;
+    stroke: #e8c47c;
+    stroke-width: 7;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.8s ease;
+  }
+
+  .ring-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* প্রধান সংখ্যা — সবসময় বর্তমান বড় একক */
+  .main-value {
+    font-size: 2.2rem;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .main-label {
+    font-size: 0.7rem;
+    color: #e8c47c;
+    margin-top: 4px;
+    letter-spacing: 1px;
+  }
+
+  /* ছোট এককগুলো */
+  .time-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .time-cell {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 12px 6px;
+    text-align: center;
+    transition: all 0.3s ease;
+  }
+
+  /* সক্রিয় (বর্তমান) একক হাইলাইট */
+  .time-cell.active {
+    background: rgba(232, 196, 124, 0.1);
+    border-color: rgba(232, 196, 124, 0.5);
+  }
+
+  .time-value {
+    font-size: 1.4rem;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .time-label {
+    font-size: 0.65rem;
+    color: #8b97b3;
+    margin-top: 5px;
+  }
+
+  .time-cell.active .time-label { color: #e8c47c; }
+
+  /* সমাপ্ত */
+  .finished {
+    display: none;
+    text-align: center;
+    padding: 10px 0;
+  }
+
+  .finished-icon { font-size: 2rem; }
+  .finished-text {
+    font-size: 1rem;
+    color: #e8c47c;
+    font-weight: 600;
+    margin-top: 4px;
+  }
+
+  /* সেটআপ */
+  .setup {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .setup-label {
+    font-size: 0.72rem;
+    color: #8b97b3;
+    text-align: center;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  input[type="datetime-local"] {
+    flex: 1;
+    min-width: 0;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    padding: 10px 12px;
+    color: #fff;
+    font-size: 0.82rem;
+    font-family: inherit;
+    outline: none;
+    color-scheme: dark;
+  }
+
+  input[type="datetime-local"]:focus { border-color: #e8c47c; }
+
+  input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.8) sepia(1) saturate(3) hue-rotate(5deg);
+    cursor: pointer;
+  }
+
+  .btn {
+    background: #e8c47c;
+    color: #1a1206;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+
+  .btn:hover { background: #ffd98e; }
+
+  /* টোস্ট */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: #1a2235;
+    color: #fff;
+    border: 1px solid rgba(232, 196, 124, 0.3);
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 1000;
+  }
+
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+
+  .toast.error { border-color: rgba(231, 76, 60, 0.5); }
+
+  @media (max-width: 420px) {
+    .app { padding: 22px 18px; gap: 14px; }
+    .ring { width: 130px; height: 130px; }
+    .main-value { font-size: 1.8rem; }
+    .time-value { font-size: 1.1rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg"></div>
+
+<div class="app">
+  <div class="header">
+    <div class="title">𝐄𝐱𝐚𝐦 𝐂𝐨𝐮𝐧𝐭𝐝𝐨𝐰𝐧 ⏳</div>
+    <div class="subtitle">𝙳𝚘𝚗'𝚝  𝚠𝚊𝚜𝚝𝚎 𝚝𝚒𝚖𝚎</div>
+  </div>
+
+  <!-- রিং -->
+  <div class="ring-wrap" id="ringWrap">
+    <div class="ring">
+      <svg viewBox="0 0 150 150">
+        <circle class="track" cx="75" cy="75" r="66"/>
+        <circle class="progress" id="ringProgress" cx="75" cy="75" r="66"/>
+      </svg>
+      <div class="ring-center">
+        <div class="main-value" id="mainValue">00</div>
+        <div class="main-label" id="mainLabel">দিন বাকি</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ঘণ্টা / মিনিট / সেকেন্ড -->
+  <div class="time-grid" id="timeGrid">
+    <div class="time-cell" id="cellHours">
+      <div class="time-value" id="hours">00</div>
+      <div class="time-label">ঘণ্টা</div>
+    </div>
+    <div class="time-cell" id="cellMinutes">
+      <div class="time-value" id="minutes">00</div>
+      <div class="time-label">মিনিট</div>
+    </div>
+    <div class="time-cell" id="cellSeconds">
+      <div class="time-value" id="seconds">00</div>
+      <div class="time-label">সেকেন্ড</div>
+    </div>
+  </div>
+
+  <!-- সমাপ্ত -->
+  <div class="finished" id="finished">
+    <div class="finished-icon">🏃‍♂️</div>
+    <div class="finished-text">█▓▒▒░░░ Exam Started ░░░▒▒▓█</div>
+  </div>
+
+  <!-- সেটআপ -->
+  <div class="setup" id="setup">
+    <div class="setup-label">𝗘𝘅𝗮𝗺 𝗱𝗮𝘁𝗲 & 𝘁𝗶𝗺𝗲</div>
+    <div class="input-row">
+      <input type="datetime-local" id="examDate">
+      <button class="btn" onclick="startTimer()">সেট</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const pad = n => n < 10 ? '0' + n : n;
+  const bn = n => String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+
+  let timerInterval = null;
+  let totalDuration = 0;
+
+  function toast(msg, isError = false) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.toggle('error', isError);
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  const RADIUS = 66;
+  const CIRC = 2 * Math.PI * RADIUS;
+
+  function setRing(percent) {
+    const ring = $('ringProgress');
+    ring.style.strokeDasharray = CIRC;
+    ring.style.strokeDashoffset = CIRC * (1 - percent);
+  }
+
+  // সক্রিয় সেল হাইলাইট
+  function setActiveCell(activeId) {
+    ['cellHours', 'cellMinutes', 'cellSeconds'].forEach(id => {
+      $(id).classList.toggle('active', id === activeId);
+    });
+  }
+
+  function updateTimer(target) {
+    const diff = target - new Date();
+
+    if (diff <= 0) {
+      $('mainValue').textContent = '০০';
+      $('mainLabel').textContent = 'সমাপ্ত';
+      $('hours').textContent = '00';
+      $('minutes').textContent = '00';
+      $('seconds').textContent = '00';
+      setRing(0);
+      setActiveCell(null);
+      $('finished').style.display = 'block';
+      $('ringWrap').style.display = 'none';
+      $('timeGrid').style.display = 'none';
+      clearInterval(timerInterval);
+      return;
+    }
+
+    const days = Math.floor(diff / 86400000);
+    const hours = Math.floor(diff % 86400000 / 3600000);
+    const minutes = Math.floor(diff % 3600000 / 60000);
+    const seconds = Math.floor(diff % 60000 / 1000);
+
+    // === প্রধান সংখ্যা: সবচেয়ে বড় অ-শূন্য একক ===
+    if (days > 0) {
+      $('mainValue').textContent = bn(pad(days));
+      $('mainLabel').textContent = 'দিন বাকি';
+      setActiveCell(null);
+    } else if (hours > 0) {
+      $('mainValue').textContent = pad(hours);
+      $('mainLabel').textContent = 'ঘণ্টা বাকি';
+      setActiveCell('cellHours');
+    } else if (minutes > 0) {
+      $('mainValue').textContent = pad(minutes);
+      $('mainLabel').textContent = 'মিনিট বাকি';
+      setActiveCell('cellMinutes');
+    } else {
+      $('mainValue').textContent = pad(seconds);
+      $('mainLabel').textContent = 'সেকেন্ড বাকি';
+      setActiveCell('cellSeconds');
+    }
+
+    // === ছোট সেলগুলো সবসময় আপডেট ===
+    $('hours').textContent = pad(hours);
+    $('minutes').textContent = pad(minutes);
+    $('seconds').textContent = pad(seconds);
+
+    // === রিং ===
+    if (totalDuration > 0) {
+      const elapsed = totalDuration - diff;
+      setRing(Math.min(elapsed / totalDuration, 1));
+    }
+  }
+
+  function startTimer() {
+    const val = $('examDate').value;
+    if (!val) return toast('তারিখ নির্বাচন করুন', true);
+
+    const target = new Date(val);
+    if (isNaN(target)) return toast('সঠিক তারিখ দিন', true);
+    if (target <= new Date()) return toast('ভবিষ্যতের সময় দিন', true);
+
+    localStorage.setItem('examDate', val);
+    totalDuration = target - new Date();
+
+    $('finished').style.display = 'none';
+    $('ringWrap').style.display = 'flex';
+    $('timeGrid').style.display = 'grid';
+
+    if (timerInterval) clearInterval(timerInterval);
+    updateTimer(target);
+    timerInterval = setInterval(() => updateTimer(target), 1000);
+    toast('𝕋𝕚𝕞𝕖 𝕊𝕥𝕒𝕣𝕥𝕖𝕕 🕯️');
+  }
+
+  window.addEventListener('load', () => {
+    const now = new Date();
+    const def = new Date(now.getTime() + 90 * 86400000);
+    const localISO = new Date(def.getTime() - def.getTimezoneOffset() * 60000)
+                       .toISOString().slice(0, 16);
+
+    $('examDate').value = localStorage.getItem('examDate') || localISO;
+    setRing(0);
+    startTimer();
+  });
+</script>
+
+</body>
+  </html>
